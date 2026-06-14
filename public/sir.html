@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sir Dashboard</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; }
+        button { padding: 15px 30px; font-size: 18px; margin: 10px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px;}
+        #trainee-list { margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <h1>Call a Trainee</h1>
+    
+    <select id="sirName" style="padding: 10px; font-size: 16px;">
+        <option value="Varama Sir">Varama Sir</option>
+        <option value="Deepak Sir">Deepak Sir</option>
+        <option value="Pradip Sir">Pradip Sir</option>
+        <option value="Gaurav Sir">Gaurav Sir</option>
+    </select>
+    
+    <div id="trainee-list">
+        <h3>Present Trainees:</h3>
+        <!-- Ekhane automatic button asbe -->
+        <div id="buttons"></div>
+    </div>
+
+    <script>
+        const socket = io();
+
+        // Page load holei backend er kache list chaibe
+        socket.emit('get_trainees');
+
+        // Backend theke notun list asle eita trigger hobe
+        socket.on('update_trainee_list', (trainees) => {
+            const buttonsDiv = document.getElementById('buttons');
+            buttonsDiv.innerHTML = ""; 
+            
+            let count = 0;
+            for (let name in trainees) {
+                if (trainees[name] === 'Present') {
+                    count++;
+                    buttonsDiv.innerHTML += `<button onclick="callTrainee('${name}')">Call ${name}</button>`;
+                }
+            }
+
+            if(count === 0) {
+                buttonsDiv.innerHTML = "<p style='color:red; font-size:18px;'>No trainees are present right now!</p>";
+            }
+        });
+
+        function callTrainee(traineeName) {
+            const sirName = document.getElementById('sirName').value;
+            socket.emit('call_trainee', { sirName: sirName, traineeName: traineeName });
+        }
+    </script>
+</body>
+</html>

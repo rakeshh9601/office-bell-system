@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; background-color: #f8f9fa; }
+        .card { padding: 20px; border: 1px solid #ccc; display: inline-block; margin: 15px; border-radius: 8px; background: white; box-shadow: 2px 2px 10px rgba(0,0,0,0.1);}
+        button { padding: 10px 15px; cursor: pointer; margin: 5px; border: none; border-radius: 4px; font-weight: bold;}
+        .btn-present { background-color: #28a745; color: white; }
+        .btn-absent { background-color: #dc3545; color: white; }
+        .status-badge { padding: 5px 10px; border-radius: 15px; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Admin Panel - Manage Attendance</h1>
+    
+    <div class="card">
+        <h2>Rakesh Status: <span id="status-Rakesh" class="status-badge" style="background: red;">Absent</span></h2>
+        <button class="btn-present" onclick="setStatus('Rakesh', 'Present')">Mark Present</button>
+        <button class="btn-absent" onclick="setStatus('Rakesh', 'Absent')">Mark Absent</button>
+    </div>
+
+    <div class="card">
+        <h2>Shiltu Status: <span id="status-Shiltu" class="status-badge" style="background: red;">Absent</span></h2>
+        <button class="btn-present" onclick="setStatus('Shiltu', 'Present')">Mark Present</button>
+        <button class="btn-absent" onclick="setStatus('Shiltu', 'Absent')">Mark Absent</button>
+    </div>
+
+    <script>
+        const socket = io();
+
+        // Fetch current list
+        socket.emit('get_trainees');
+        
+        // Update UI
+        socket.on('update_trainee_list', (trainees) => {
+            for(let name in trainees) {
+                let badge = document.getElementById('status-' + name);
+                badge.innerText = trainees[name];
+                badge.style.background = trainees[name] === 'Present' ? 'green' : 'red';
+            }
+        });
+
+        function setStatus(name, status) {
+            socket.emit('set_status', { name: name, status: status });
+        }
+    </script>
+</body>
+</html>

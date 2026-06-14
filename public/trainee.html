@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trainee Screen</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; margin-top: 50px; background-color: #f4f4f4;}
+        #notification { display: none; color: white; background-color: red; padding: 20px; font-size: 24px; font-weight: bold; margin-top: 20px; border-radius: 10px;}
+        #enableSoundBtn { padding: 10px 20px; font-size: 16px; background-color: #28a745; color: white; border: none; cursor: pointer; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Trainee Receiver</h1>
+    
+    <!-- Sound allow korar jnno button -->
+    <button id="enableSoundBtn" onclick="enableAudio()">1. Click Here to Enable Sound</button>
+    <br><br>
+
+    <select id="myRole" style="padding: 10px; font-size: 16px; margin-bottom: 20px;">
+        <option value="Rakesh">I am Rakesh</option>
+        <option value="Shiltu">I am Shiltu</option>
+    </select>
+    
+    <p>Waiting for calls...</p>
+    <div id="notification"></div>
+    
+    <audio id="bellSound" src="bell.mp3"></audio>
+
+    <script>
+        const socket = io();
+        const notificationDiv = document.getElementById('notification');
+        const bellSound = document.getElementById('bellSound');
+
+        // Ei function ta user k click korte hobe sound enable korar jnno
+        function enableAudio() {
+            bellSound.play().then(() => {
+                bellSound.pause();
+                bellSound.currentTime = 0;
+                document.getElementById('enableSoundBtn').style.backgroundColor = 'gray';
+                document.getElementById('enableSoundBtn').innerText = 'Sound Enabled ✓';
+            }).catch(err => console.log("Sound error: ", err));
+        }
+
+        socket.on('receive_call', (data) => {
+            const myName = document.getElementById('myRole').value;
+            
+            if(data.traineeName === myName) {
+                notificationDiv.style.display = "block";
+                notificationDiv.innerText = data.sirName + " is calling you!";
+                
+                // Call asle bell bajbe
+                bellSound.play(); 
+                
+                setTimeout(() => {
+                    notificationDiv.style.display = "none";
+                }, 10000);
+            }
+        });
+    </script>
+</body>
+</html>
